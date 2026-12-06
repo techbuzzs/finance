@@ -11,14 +11,30 @@ import { parseVector } from '../lib/vectorInput';
 
 export const toolUrl = (slug: string) => baseUrl + "tools/" + slug + "/";
 
+function subcategory(entry: Tool) {
+  const text = `${entry.name} ${entry.description}`.toLowerCase();
+  if (/option|greek|volatil|strike|call|put|swaption/.test(text)) return "Pricing & Greeks";
+  if (/bond|duration|yield|coupon|treasury|credit|spread/.test(text)) return "Bonds & Curves";
+  if (/portfolio|asset|allocation|concentration|sharpe|drawdown|risk parity/.test(text)) return "Portfolio & Risk";
+  if (/regression|distribution|probability|poisson|normal|statistic|forecast|time series/.test(text)) return "Statistics & Models";
+  if (/fx|currency|exchange|forward points/.test(text)) return "FX & Currency";
+  if (/insurance|loss|claim|severity|premium|reserve/.test(text)) return "Insurance & Actuarial";
+  if (/budget|revenue|margin|cash flow|valuation|wacc|capital|ebitda|saas/.test(text)) return "Business & Valuation";
+  if (/trade|execution|slippage|margin|position|kelly/.test(text)) return "Trading & Execution";
+  return "Core Calculators";
+}
+
 export function Directory() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
+  const [subfilter, setSubfilter] = useState("");
   const match = query.trim().toLowerCase();
-  const visible = tools.filter((entry) => (!filter || entry.group === filter) &&
+  const visible = tools.filter((entry) => (!filter || entry.group === filter) && (!subfilter || subcategory(entry) === subfilter) &&
     [entry.name, entry.description, entry.group].join(" ").toLowerCase().includes(match));
   const groupedCount = (group: string) => tools.filter((entry) => entry.group === group).length;
-  const browsing = Boolean(filter || match);
+  const browsing = Boolean(match || subfilter || (filter && subfilter));
+  const inCategory = Boolean(filter && !match && !subfilter);
+  const subcategories = filter ? [...new Set(tools.filter((entry) => entry.group === filter).map(subcategory))] : [];
   const featured = tools.slice(0, 6);
   return <>
     <header className="desk-hero catalog-hero"><div><p className="eyebrow">Finance Workbench</p>
@@ -31,7 +47,7 @@ export function Directory() {
         <option value="">All categories</option>{groups.map((group) => <option key={group}>{group}</option>)}
       </select><span role="status">{visible.length} tools</span>
     </section>
-    {!browsing && <>
+    {!browsing && !filter && <>
       <section className="catalog-section"><div className="section-heading"><h2>Browse by category</h2><span>{tools.length} tools</span></div>
         <div className="category-grid">{groups.map((group, index) => <button className={`category-tile category-tone-${index % 6}`} key={group} onClick={() => setFilter(group)}>
           <span className="category-glyph">{["◈", "⌁", "▣", "∿", "◎", "◌"][index % 6]}</span><strong>{group}</strong><small>{groupedCount(group)} tools</small>
@@ -39,7 +55,8 @@ export function Directory() {
       </section>
       <section className="catalog-section"><div className="section-heading"><h2>Featured tools</h2><span>Quick start</span></div><div className="tool-grid featured-grid">{featured.map((entry) => <a className="qd-panel tool-card" key={entry.slug} href={toolUrl(entry.slug)}><strong>{entry.name}</strong><span>{entry.group}</span></a>)}</div></section>
     </>}
-    {browsing && <nav className="category-pills" aria-label="Tool categories"><button className={!filter ? "active" : ""} onClick={() => setFilter("")}>All</button>{groups.map((group) => <button className={filter === group ? "active" : ""} key={group} onClick={() => setFilter(group)}>{group}</button>)}</nav>}
+    {browsing && <nav className="category-pills" aria-label="Tool categories"><button className={!filter ? "active" : ""} onClick={() => {setFilter("");setSubfilter("")}}>All</button>{groups.map((group) => <button className={filter === group ? "active" : ""} key={group} onClick={() => {setFilter(group);setSubfilter("")}}>{group}</button>)}</nav>}
+    {inCategory && <section className="catalog-section"><div className="section-heading"><h2>{filter}</h2><span>Choose a focus area</span></div><div className="category-grid subcategory-grid">{subcategories.map((item, index) => <button className={`category-tile category-tone-${index % 6}`} key={item} onClick={() => setSubfilter(item)}><span className="category-glyph">{["◈", "⌁", "▣", "∿", "◎", "◌"][index % 6]}</span><strong>{item}</strong><small>{tools.filter((entry) => entry.group === filter && subcategory(entry) === item).length} tools</small></button>)}</div></section>}
     {browsing && groups.map((group) => {
       const matches = visible.filter((entry) => entry.group === group);
       return matches.length ? <section className="tool-group" key={group}><h2>{group}</h2>
