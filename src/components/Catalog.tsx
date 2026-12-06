@@ -17,6 +17,9 @@ export function Directory() {
   const match = query.trim().toLowerCase();
   const visible = tools.filter((entry) => (!filter || entry.group === filter) &&
     [entry.name, entry.description, entry.group].join(" ").toLowerCase().includes(match));
+  const groupedCount = (group: string) => tools.filter((entry) => entry.group === group).length;
+  const browsing = Boolean(filter || match);
+  const featured = tools.slice(0, 6);
   return <>
     <header className="desk-hero catalog-hero"><div><p className="eyebrow">Finance Workbench</p>
       <h1>Find your tool<span>.</span></h1><p>{tools.length} tools · search, filter, calculate.</p></div>
@@ -28,8 +31,16 @@ export function Directory() {
         <option value="">All categories</option>{groups.map((group) => <option key={group}>{group}</option>)}
       </select><span role="status">{visible.length} tools</span>
     </section>
-    <nav className="category-pills" aria-label="Tool categories"><button className={!filter ? "active" : ""} onClick={() => setFilter("")}>All</button>{groups.map((group) => <button className={filter === group ? "active" : ""} key={group} onClick={() => setFilter(group)}>{group}</button>)}</nav>
-    {groups.map((group) => {
+    {!browsing && <>
+      <section className="catalog-section"><div className="section-heading"><h2>Browse by category</h2><span>{tools.length} tools</span></div>
+        <div className="category-grid">{groups.map((group, index) => <button className={`category-tile category-tone-${index % 6}`} key={group} onClick={() => setFilter(group)}>
+          <span className="category-glyph">{["◈", "⌁", "▣", "∿", "◎", "◌"][index % 6]}</span><strong>{group}</strong><small>{groupedCount(group)} tools</small>
+        </button>)}</div>
+      </section>
+      <section className="catalog-section"><div className="section-heading"><h2>Featured tools</h2><span>Quick start</span></div><div className="tool-grid featured-grid">{featured.map((entry) => <a className="qd-panel tool-card" key={entry.slug} href={toolUrl(entry.slug)}><strong>{entry.name}</strong><span>{entry.group}</span></a>)}</div></section>
+    </>}
+    {browsing && <nav className="category-pills" aria-label="Tool categories"><button className={!filter ? "active" : ""} onClick={() => setFilter("")}>All</button>{groups.map((group) => <button className={filter === group ? "active" : ""} key={group} onClick={() => setFilter(group)}>{group}</button>)}</nav>}
+    {browsing && groups.map((group) => {
       const matches = visible.filter((entry) => entry.group === group);
       return matches.length ? <section className="tool-group" key={group}><h2>{group}</h2>
         <div className="tool-grid">{matches.map((entry) => <a className="qd-panel tool-card" key={entry.slug} href={toolUrl(entry.slug)}>
