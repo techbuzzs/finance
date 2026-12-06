@@ -1,0 +1,22 @@
+{
+  "id": "11",
+  "slug": "quantdesk",
+  "name": "Finance Workbench",
+  "tagline": "Interactive visual pricing and risk workbench for FX, Vanilla/Exotic Options, IRS, XCCY Swaps, and European/Bermudan Swaptions.",
+  "category": "finance",
+  "status": "live",
+  "primaryUrl": "https://finance.004044.xyz",
+  "secondaryUrl": "https://finance.0040444.xyz",
+  "domainExpiresAt": null,
+  "revenueTier": "free",
+  "related": [
+    "01",
+    "02",
+    "05"
+  ],
+  "tags": [
+    "web",
+    "pwa",
+    "android"
+  ]
+}
