@@ -26,6 +26,7 @@
 
 - The 1,000-route catalog target is complete. Specialized kernels such as SABR/SVI, multi-curve market quote calibration, and correlation/PDE engines are also pending.
 - Cloudflare Worker deployment is live at `https://finance.004044.xyz` (version `ea52c5ba-962c-4874-9a65-d8342464e74d`) and returns HTTP 200. Vercel project `quantdesk` is deployed and `finance.0040444.xyz` is attached, but that hostname remains DNS-pending until Cloudflare adds `A finance 76.76.21.21` in the `0040444.xyz` zone.
+- The source repository is now public at [techbuzzs/finance](https://github.com/techbuzzs/finance), with `main` pushed and tracking `origin/main`. The internal Vercel project remains `quantdesk`; its public product name is Finance Workbench.
 - The solo-chassis footer now points More free tools and Random app through `https://apps.004044.xyz`; Buy Me a Coffee defaults to `https://buymeacoffee.com/tilak1`. About, Contact and Support pages are included locally and can be overridden per clone with `VITE_ABOUT_URL`, `VITE_CONTACT_URL`, `VITE_SUPPORT_URL` and `VITE_BUYMEACOFFEE_URL`.
 - ID `11` appears in the available local hub registry and in the earlier Option Lab brief. Resolve the actual target registry ID before publication. The [requested JSON](registry-entry.json) records the supplied shape and live status for use after verification.
 
