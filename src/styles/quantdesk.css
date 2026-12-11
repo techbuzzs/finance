@@ -67,6 +67,10 @@ summary { cursor: pointer; font-weight: 690; }
 .assumptions { padding: .75rem; font-size: .82rem; color: var(--text-muted); }
 .assumptions summary { color: var(--text-primary); cursor: pointer; font-weight: 700; }
 .assumptions a { color: var(--accent); }
+.assumptions dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .7rem; margin: .65rem 0; }
+.assumptions dt { color: var(--text-primary); font-weight: 700; }
+.assumptions dd { margin: 0; }
+.toast { position: fixed; z-index: 20; right: 1.2rem; bottom: 1.2rem; max-width: min(360px, calc(100vw - 2.4rem)); padding: .7rem .9rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--result-bg); color: var(--result-fg); box-shadow: var(--shadow); font-weight: 700; }
 .node-readout { display: flex; flex-wrap: wrap; gap: .18rem .7rem; border-top: 1px solid var(--border); padding-top: .42rem; }
 .table-scroll { overflow: auto; max-height: 20rem; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .82rem; }
@@ -106,7 +110,7 @@ th, td { text-align: right; padding: .35rem .3rem; border-bottom: 1px solid var(
 .tool-card:hover { background: var(--bg-elevated); }
 .tool-card strong { color: var(--text-primary); }
 .tool-card span, .no-tool { font-size: .85rem; color: var(--text-muted); }
-.network-footer a, .network-footer button { white-space: nowrap; }
+.network-footer a, .network-footer button { white-space: nowrap; display: inline-flex; align-items: center; gap: .42rem; }
 .no-tool { padding: .75rem; margin-top: .6rem; }
 .calculator-field { display: grid; margin-top: .48rem; gap: .2rem; font-size: .84rem; }
 .calculator-field > .button-outline { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }

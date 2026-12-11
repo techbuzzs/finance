@@ -73,6 +73,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
   const [customRate, setCustomRate] = useState(0);
   const [customVol, setCustomVol] = useState(0);
   const [customSpot, setCustomSpot] = useState(0);
+  const [copied, setCopied] = useState(false);
   const plots = useRef<HTMLDivElement>(null);
   const lastDrag = useRef(0);
   const output = useMemo(() => analyze(desk, deal), [desk, deal]);
@@ -123,7 +124,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
   async function copyPermalink() {
     const payload = encodeURIComponent(btoa(JSON.stringify({ version: 1, desk, deals: { [desk]: deal }, saved: [] })));
     const url = `${window.location.origin}${baseUrl}?deal=${payload}`;
-    try { await navigator.clipboard.writeText(url); setNotice("Deal link copied to clipboard."); }
+    try { await navigator.clipboard.writeText(url); setCopied(true); setNotice("Deal link copied to clipboard."); window.setTimeout(() => setCopied(false), 2200); }
     catch { setNotice("Copy failed. The deal link is available in the address bar after opening it."); }
   }
 
@@ -151,7 +152,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
       <div><p className="eyebrow"><FlaskConical size={15} /> Derivatives & rates lab</p>
         <h1>Finance Workbench<span>.</span></h1><p>Price a trade, inspect the model, then stress the result.</p></div>
       <div className="hero-actions"><a className="button-outline" href={baseUrl + "tools/"}>Browse {tools.length} calculators</a>
-        <button type="button" className="button-outline" onClick={() => void copyPermalink()}>Copy deal link</button><button type="button" className="ui-btn-primary action" onClick={() => void share()}><ArrowDownToLine size={16} /> Share Pricing Card</button></div>
+        <button type="button" className="button-outline" onClick={() => void copyPermalink()}>{copied ? "Copied ✓" : "Copy deal link"}</button><button type="button" className="ui-btn-primary action" onClick={() => void share()}><ArrowDownToLine size={16} /> Share Pricing Card</button></div>
     </header>
     <nav className="desk-switch" aria-label="Asset class">
       {desks.map((name) => <button key={name} type="button" aria-pressed={desk === name} onClick={() => {
@@ -164,7 +165,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
         <section className="qd-panel explainer"><p className="eyebrow">Model notes</p><h2>{explanation.heading}</h2><p>{explanation.idea}</p>
           <pre aria-label="Pricing formula">{explanation.formula}</pre>
           <p className="eyebrow risk-label">Dominant risk</p><p>{explanation.risk}</p></section>
-        <details className="qd-panel assumptions"><summary>Assumptions & glossary</summary><p>Results are educational scenario calculations. Day-count and compounding conventions are simplified for interactive exploration; validate against your market conventions before use.</p><a href="https://www.investopedia.com/financial-term-dictionary-4769738" target="_blank" rel="noreferrer">Open financial glossary ↗</a></details>
+        <details className="qd-panel assumptions"><summary>Assumptions & glossary</summary><p>Results are educational scenario calculations. Day-count and compounding conventions are simplified for interactive exploration; validate against your market conventions before use.</p><dl><dt>Spot</dt><dd>Current underlying or exchange-rate level.</dd><dt>Strike</dt><dd>Contract level at which an option is exercised.</dd><dt>Volatility</dt><dd>Annualized uncertainty input, expressed as a percentage.</dd><dt>Discount factor</dt><dd>Present-value multiplier for a future cashflow.</dd></dl><a href="https://www.investopedia.com/financial-term-dictionary-4769738" target="_blank" rel="noreferrer">More terms at Investopedia ↗</a></details>
         {output.caveat && <section className="qd-panel caveat"><CircleHelp size={17} /><p>{output.caveat}</p></section>}
       </aside>
 
@@ -243,5 +244,6 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
       </div>)}</div>}
       <p role="status">{notice}</p>
     </section>
+    {notice && <div className="toast" role="status" aria-live="polite">{notice}</div>}
   </>;
 }
