@@ -27,12 +27,24 @@ function validLab(value: unknown): value is Lab {
       desks.includes(entry.desk) && isDeal(entry.deal));
 }
 const storage = createStorage("quantdesk:lab", validLab);
+function sharedLab(): Lab | undefined {
+  const encoded = new URLSearchParams(window.location.search).get("deal");
+  if (!encoded) return undefined;
+  try {
+    const value = JSON.parse(decodeURIComponent(atob(encoded))) as Lab & { deal?: Deal };
+    if (value.deal && desks.includes(value.desk)) {
+      const merged = { ...initial, desk: value.desk, deals: { ...initial.deals, [value.desk]: value.deal } };
+      return validLab(merged) ? merged : undefined;
+    }
+    return validLab(value) ? value : undefined;
+  } catch { return undefined; }
+}
 const path = window.location.pathname.slice(baseUrl.length).split("/").filter(Boolean);
 const chosenTool = path[0] === "tools" && path[1] ? tools.find((entry) => entry.slug === path[1]) : undefined;
 const infoKind = path[0] === "about" || path[0] === "contact" || path[0] === "support" || path[0] === "buymeacoffee" ? path[0] : undefined;
 
 export default function App() {
-  const [lab, setLab] = useState(() => storage.read() ?? initial);
+  const [lab, setLab] = useState(() => sharedLab() ?? storage.read() ?? initial);
   const [revision, setRevision] = useState(0); const [apps, setApps] = useState<RegistryApp[]>([]);
   const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);

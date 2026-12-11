@@ -55,3 +55,12 @@ Added 150 routes on December 6, 2026, reaching 1,000: thirty count-distribution 
 ### Blockers and deployment
 
 There is no blocker to local app development. Cloudflare Pages project creation was blocked by the account project limit, so the static-assets Worker path was used successfully. Cloudflare returns HTTP 200. Vercel custom-domain DNS is the remaining release action: add `A finance 76.76.21.21` to the `0040444.xyz` Cloudflare zone, then run `vercel domains verify finance.0040444.xyz`. No nameserver change is required.
+
+### Review polish pass — December 11, 2026
+
+- Theme-aware category tiles now remain readable in Terminal Dark and Midnight Indigo.
+- About, Contact, Support, and Coffee pages always include a workbench return action; unconfigured clone links no longer show a raw placeholder for About.
+- Chart axes use consistent international compact formatting; small monetary results retain useful precision.
+- FX model notes and preset labels follow the active pair and Call/Put mode; equity CRR labels are capitalized.
+- Added combined custom rate, volatility, and spot shocks, assumptions/glossary disclosure, and a Copy deal link permalink.
+- Share Pricing Card already reports download success/failure through the workbench status region.

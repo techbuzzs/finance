@@ -11,7 +11,11 @@ export type Metric = { label: string; value: string };
 export type DeskData = { charts: [ChartData, ChartData]; metrics: Metric[]; summary: number | null; summaryLabel: string; schedule?: { headings: string[]; rows: string[][] }; nodes?: ExerciseNode[]; caveat?: string };
 
 const n = (value: number, precision = 2) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: precision }).format(value);
-const money = (value: number, currency: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+const money = (value: number, currency: string) => {
+  const magnitude = Math.abs(value);
+  const maximumFractionDigits = magnitude !== 0 && magnitude < 100 ? 4 : magnitude < 10000 ? 2 : 0;
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits, minimumFractionDigits: maximumFractionDigits > 2 ? 2 : 0 }).format(value);
+};
 const sample = (low: number, high: number, f: (x: number) => number, count = 62): Point[] =>
   Array.from({ length: count + 1 }, (_, i) => {
     const x = low + (high - low) * i / count;
@@ -51,7 +55,7 @@ export function analyze(desk: Desk, d: Deal): DeskData {
     return {
       summary: metrics.pv, summaryLabel: pair.quote + " option premium",
       metrics: [{ label: "Forward outright", value: n(forward, 4) }, { label: "Forward points", value: n((forward - d.spot) / tick, 1) + " pips" },
-        { label: "Spot delta", value: n(metrics.delta, 4) }, { label: "Vega / vol point", value: money(metrics.vega, pair.quote) }],
+      { label: "Spot delta", value: n(metrics.delta, 4) }, { label: "Vega / vol point", value: money(metrics.vega, pair.quote) }],
       charts: [
         { title: "Forward curve", xUnit: "Years", yUnit: d.pair, strike: expiry,
           series: [series("Forward outright", sample(0, Math.max(2, expiry * 1.3), (t) => d.spot * Math.exp((r - q) * t)), "area")] },
@@ -79,7 +83,7 @@ export function analyze(desk: Desk, d: Deal): DeskData {
     const distribution = sample(low, high, (x) => model.density(x, expiry));
     const band = (z: number): Series => ({ label: "±" + z + "σ", points: sample(0, expiry, (t) => model.quantile(t, z), 32),
       lower: sample(0, expiry, (t) => model.quantile(t, -z), 32), style: "band" });
-    const metrics = [{ label: "BSM European", value: money(plain.pv, d.currency) }, { label: "CRR " + d.exercise, value: money(tree.pv, d.currency) },
+    const metrics = [{ label: "BSM European", value: money(plain.pv, d.currency) }, { label: "CRR " + d.exercise.charAt(0).toUpperCase() + d.exercise.slice(1), value: money(tree.pv, d.currency) },
       { label: "Delta · BSM", value: n(plain.delta, 4) }, { label: "Vega / point · BSM", value: money(plain.vega, d.currency) },
       { label: "Gamma · BSM", value: n(plain.gamma, 6) }, { label: "Theta / day · BSM", value: money(plain.theta, d.currency) }];
     if (american) metrics.push({ label: "Early exercise · CRR", value: money(tree.pv - euroTree, d.currency) });

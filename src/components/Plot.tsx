@@ -7,7 +7,7 @@ const plotLeft = 66;
 const plotRight = width - 22;
 const plotTop = 18;
 const colors = ["var(--accent)", "var(--plot-secondary)", "var(--plot-tertiary)", "var(--text-muted)"];
-const format = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3, notation: "compact" });
+const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3, notation: "compact", compactDisplay: "short" });
 const label = (value: number) => Math.abs(value) >= .000001 && Math.abs(value) < .001 ? value.toExponential(1) : format.format(value);
 const bounds = (values: number[], withZero = false) => {
   const min = Math.min(...values, ...(withZero ? [0] : []));

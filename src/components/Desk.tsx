@@ -70,12 +70,18 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
   const [node, setNode] = useState<{ time: number; rate: number }>();
   const [scrub, setScrub] = useState<number | null>(null);
   const [dealName, setDealName] = useState("");
+  const [customRate, setCustomRate] = useState(0);
+  const [customVol, setCustomVol] = useState(0);
+  const [customSpot, setCustomSpot] = useState(0);
   const plots = useRef<HTMLDivElement>(null);
   const lastDrag = useRef(0);
   const output = useMemo(() => analyze(desk, deal), [desk, deal]);
   const currency = desk === "fx" ? fxPairs[deal.pair].quote : desk === "xccy" ? "USD" : deal.currency;
   const primary = output.summary === null ? "Unavailable" : money(output.summary, currency);
-  const explanation = notes[desk];
+  const explanation = { ...notes[desk],
+    preset: desk === "fx" ? `${deal.pair} ${fxPairs[deal.pair].spot.toFixed(deal.pair === "USD/JPY" ? 2 : 2)}` : notes[desk].preset,
+    formula: desk === "fx" ? (deal.side === 1 ? notes.fx.formula : notes.fx.formula.replace(/C =/g, "P =").replace(/d₁/g, "−d₁").replace(/d₂/g, "−d₂")) : notes[desk].formula,
+  };
   const inspected = node && output.nodes?.reduce((best, row) => {
     const distance = (item: typeof row) => Math.abs(item.time - node.time) * 2 + Math.abs(item.rate * 100 - node.rate) * .3;
     return distance(row) < distance(best) ? row : best;
@@ -114,6 +120,13 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
     } catch { setNotice("The pricing card could not be exported."); }
   }
 
+  async function copyPermalink() {
+    const payload = encodeURIComponent(btoa(JSON.stringify({ version: 1, desk, deals: { [desk]: deal }, saved: [] })));
+    const url = `${window.location.origin}${baseUrl}?deal=${payload}`;
+    try { await navigator.clipboard.writeText(url); setNotice("Deal link copied to clipboard."); }
+    catch { setNotice("Copy failed. The deal link is available in the address bar after opening it."); }
+  }
+
   function numberInput(field: NumberField) {
     const [min, max] = numberFields[field];
     const value = deal[field];
@@ -138,7 +151,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
       <div><p className="eyebrow"><FlaskConical size={15} /> Derivatives & rates lab</p>
         <h1>Finance Workbench<span>.</span></h1><p>Price a trade, inspect the model, then stress the result.</p></div>
       <div className="hero-actions"><a className="button-outline" href={baseUrl + "tools/"}>Browse {tools.length} calculators</a>
-        <button type="button" className="ui-btn-primary action" onClick={() => void share()}><ArrowDownToLine size={16} /> Share Pricing Card</button></div>
+        <button type="button" className="button-outline" onClick={() => void copyPermalink()}>Copy deal link</button><button type="button" className="ui-btn-primary action" onClick={() => void share()}><ArrowDownToLine size={16} /> Share Pricing Card</button></div>
     </header>
     <nav className="desk-switch" aria-label="Asset class">
       {desks.map((name) => <button key={name} type="button" aria-pressed={desk === name} onClick={() => {
@@ -151,6 +164,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
         <section className="qd-panel explainer"><p className="eyebrow">Model notes</p><h2>{explanation.heading}</h2><p>{explanation.idea}</p>
           <pre aria-label="Pricing formula">{explanation.formula}</pre>
           <p className="eyebrow risk-label">Dominant risk</p><p>{explanation.risk}</p></section>
+        <details className="qd-panel assumptions"><summary>Assumptions & glossary</summary><p>Results are educational scenario calculations. Day-count and compounding conventions are simplified for interactive exploration; validate against your market conventions before use.</p><a href="https://www.investopedia.com/financial-term-dictionary-4769738" target="_blank" rel="noreferrer">Open financial glossary ↗</a></details>
         {output.caveat && <section className="qd-panel caveat"><CircleHelp size={17} /><p>{output.caveat}</p></section>}
       </aside>
 
@@ -214,6 +228,7 @@ export function Desk({ desk, deal, selected, change, save, saved, load, discard 
           {shockResult && <p role="status"><strong>{shockResult.name}</strong><br />
             {shockResult.shocked === null || shockResult.base === null ? "Model unavailable for this shock." :
               `Shocked ${money(shockResult.shocked, currency)} · Change ${money(shockResult.shocked - shockResult.base, currency)}`}</p>}
+          <div className="custom-shocks"><label>Rate bp <input type="number" value={customRate} onChange={(event) => setCustomRate(event.currentTarget.valueAsNumber || 0)} /></label><label>Vol pts <input type="number" value={customVol} onChange={(event) => setCustomVol(event.currentTarget.valueAsNumber || 0)} /></label><label>Spot % <input type="number" value={customSpot} onChange={(event) => setCustomSpot(event.currentTarget.valueAsNumber || 0)} /></label><button type="button" className="button-outline" onClick={() => { const scenario = applyShock(desk, applyShock(desk, applyShock(desk, deal, { field: "rate", amount: customRate / 100, label: "" }) ?? deal, { field: "vol", amount: customVol / 100, label: "" }) ?? deal, { field: "spot", amount: customSpot / 100, label: "" }); setShockResult({ name: "Custom combined shock", base: output.summary, shocked: scenario ? analyze(desk, scenario).summary : null }); }}>Apply combined</button></div>
         </section>
       </aside>
     </div>

@@ -1,6 +1,7 @@
 import { Heart, Mail, UserRound, Coffee } from "lucide-react";
 import { APP_CONFIG } from "../lib/appConfig";
 import { httpsUrl } from "../lib/registry";
+import { baseUrl } from "./Desk";
 
 type Kind = "about" | "contact" | "support" | "coffee";
 const copy: Record<Kind, {title:string; intro:string; icon:typeof Heart}> = {
@@ -19,7 +20,10 @@ export default function InfoPage({ kind }: { kind: Kind }) {
     <div className="eyebrow"><Icon size={16} aria-hidden="true" /> {item.title}</div>
     <h1>{item.title}<span>.</span></h1>
     <p>{item.intro}</p>
-    {url ? <a className="ui-btn-primary" href={url} target="_blank" rel="noreferrer">Open {kind === "coffee" ? "Buy Me a Coffee" : kind === "contact" ? "contact page" : kind}</a> :
-      <p className="info-page__muted">This link is not configured yet. A clone can set the matching <code>VITE_{kind === "coffee" ? "BUYMEACOFFEE" : kind.toUpperCase()}_URL</code> variable.</p>}
+    <div className="info-page__actions">
+      {url && <a className="ui-btn-primary" href={url} target="_blank" rel="noreferrer">Open {kind === "coffee" ? "Buy Me a Coffee" : kind === "contact" ? "contact page" : kind}</a>}
+      <a className="button-outline" href={baseUrl}>Back to Finance Workbench</a>
+    </div>
+    {!url && kind !== "about" && <p className="info-page__muted">This page is ready for clone-specific configuration through <code>VITE_{kind === "coffee" ? "BUYMEACOFFEE" : kind.toUpperCase()}_URL</code>.</p>}
   </section>;
 }
